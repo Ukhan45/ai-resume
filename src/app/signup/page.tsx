@@ -224,7 +224,7 @@ function SignUpForm() {
                   value={values.password}
                   onChange={set("password")}
                   error={errors.password}
-                  hint="8+ characters with uppercase, lowercase and a number."
+                  hint="8+ characters with uppercase, lowercase, a number and a special character."
                   className="h-8 px-9 focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
                 />
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute left-2.5 top-[27px] h-4 w-4 text-[#0640bd]" fill="none" stroke="currentColor" strokeWidth="2">

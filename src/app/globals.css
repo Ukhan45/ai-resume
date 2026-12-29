@@ -19,18 +19,49 @@ body {
   pointer-events: none;
 }
 
-.dashboard-stat,
-.tool-card,
-.resume-card {
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+.dash-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(24, 39, 71, 0.05);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
-
-.resume-mini {
-  height: 50px;
-  border: 1px solid #e2e6ed;
-  border-radius: 5px;
-  padding: 5px;
-  overflow: hidden;
+.dash-action:hover,
+.dash-action:focus-visible,
+.resume-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent, #1748b8);
+  box-shadow: 0 12px 28px rgba(24, 39, 71, 0.13);
+}
+.resume-paper {
+  box-shadow: 0 0 14px rgba(24, 39, 71, 0.1);
+}
+.soon-pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, white);
+}
+.soon-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+}
+.soon-dialog[open] {
+  animation: soon-in 0.25s ease-out;
+}
+.soon-float {
+  animation: soon-float 3s ease-in-out infinite;
+}
+@keyframes soon-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+}
+@keyframes soon-float {
+  50% { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-card, .soon-dialog[open], .soon-float { animation: none; transition: none; }
 }
 
 @media (max-width: 1024px) {
@@ -48,17 +79,23 @@ body {
   }
   aside.fixed > a span,
   aside.fixed nav a,
-  aside.fixed nav a {
+  aside.fixed nav button {
     font-size: 0;
   }
-  aside.fixed nav a {
+  aside.fixed nav a,
+  aside.fixed nav button {
     justify-content: center;
   }
-  aside.fixed nav a svg {
+  aside.fixed .nav-soon {
+    display: none;
+  }
+  aside.fixed nav a svg,
+  aside.fixed nav button svg {
     height: 18px;
     width: 18px;
   }
-  aside.fixed nav a:not(:first-child) {
+  aside.fixed nav a:not(:first-child),
+  aside.fixed nav button {
     gap: 0;
   }
   aside.fixed > a {

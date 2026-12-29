@@ -13,6 +13,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { TextField } from "@/components/ui/TextField";
+import { ComingSoon, FeatureArt, FEATURES, type FeatureKey } from "@/components/ComingSoon";
 
 export default function DashboardPage() {
   return (
@@ -37,6 +38,12 @@ function DashboardContent() {
   const [newTitle, setNewTitle] = useState("My Resume");
   const [creating, setCreating] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  const [soon, setSoon] = useState<FeatureKey | null>(null);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("new")) setShowNew(true);
+  }, []);
 
   useEffect(() => {
     if (!uid) return;
@@ -89,6 +96,7 @@ function DashboardContent() {
   return (
     <AppShell>
       <div className="mx-auto max-w-[1080px] px-10 py-6">
+        <ComingSoon feature={soon} onClose={() => setSoon(null)} />
         {error && <div className="mb-4"><Alert>{error}</Alert></div>}
 
         {showNew && (
@@ -118,12 +126,12 @@ function DashboardContent() {
 
         <section className="dashboard-hero relative overflow-hidden rounded-[14px] bg-[#2d58bd] text-white">
           <div className="relative z-10 max-w-[560px] px-10 py-6">
-            <div className="inline-flex rounded-full bg-[#1f469d] px-3 py-1 text-[10px] font-medium">👋 Welcome back, {user?.displayName?.split(" ")[0] || "Ayasha"}!</div>
+            <div className="inline-flex rounded-full bg-[#1f469d] px-3 py-1 text-[10px] font-medium">👋 Welcome back, {user?.displayName?.split(" ")[0] || "there"}!</div>
             <h1 className="mt-4 text-[27px] font-semibold leading-[1.18]">Your career workspace is ready<br />for your next application.</h1>
             <p className="mt-3 max-w-[500px] text-[10.5px] leading-5 text-white/75">Build tailored resumes, refine impact bullets with review-first AI, and benchmark<br className="hidden lg:block" /> your fit against real job descriptions.</p>
             <div className="mt-4 flex gap-3">
               <Button onClick={() => setShowNew(true)} className="h-10 rounded-md bg-white px-5 text-[11px] text-[#1748b8] hover:bg-slate-50">＋ &nbsp; Create New Resume</Button>
-              <button className="h-10 rounded-md bg-[#7836ee] px-5 text-[11px] font-semibold text-white hover:bg-[#6930d2]">↗ &nbsp; Run Job Match</button>
+              <button onClick={() => setSoon("match")} className="h-10 rounded-md bg-[#7836ee] px-5 text-[11px] font-semibold text-white hover:bg-[#6930d2]">↗ &nbsp; Run Job Match</button>
             </div>
           </div>
           <div className="hero-visual absolute bottom-0 right-10 top-0 hidden w-[48%] items-center lg:flex" aria-hidden="true">
@@ -156,39 +164,38 @@ function DashboardContent() {
         </section>
 
         <section className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="dashboard-stat flex h-[104px] items-center justify-between rounded-[10px] border border-slate-200 bg-white px-7">
-            <div><p className="text-[10px] font-semibold text-slate-600">Saved Resumes</p><p className="mt-2 text-[25px] font-bold text-slate-800">{resumes?.length ?? 0}</p><p className="mt-1 text-[9px] text-slate-500">{resumes?.length ?? 0} PDF-ready · 1 draft</p></div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#eef3ff] text-[#3156bb]">
-              <svg viewBox="0 0 24 24" className="h-6 w-6 fill-none stroke-current" strokeWidth="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
-            </div>
+          <div className="dash-card rounded-2xl p-5">
+            <p className="text-sm font-semibold text-slate-600">Saved resumes</p>
+            <p className="mt-2 text-4xl font-bold text-slate-800">{resumes?.length ?? "–"}</p>
+            <p className="mt-2 text-xs text-slate-500">{resumes?.filter((r) => r.completion === 100).length ?? 0} fully complete</p>
           </div>
-          <div className="dashboard-stat flex h-[104px] items-center justify-between rounded-[10px] border border-slate-200 bg-white px-7">
-            <div><p className="text-[10px] font-semibold text-slate-600">Top ATS Readiness</p><p className="mt-1 text-[25px] font-bold text-[#087a60]">88/100</p><p className="mt-1 text-[9px] text-slate-500">Software Engineer Intern</p></div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-full border-[4px] border-emerald-600 text-[9px] font-bold text-emerald-700">88%</div>
-          </div>
-          <div className="dashboard-stat flex h-[104px] items-center justify-between rounded-[10px] border border-slate-200 bg-white px-7">
-            <div><p className="text-[10px] font-semibold text-slate-600">ML Predicted Role</p><p className="mt-2 text-[14px] font-bold text-slate-700">Full-Stack Developer</p><p className="mt-1 text-[9px] font-semibold text-[#7c42ef]">84% semantic match</p></div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#e9fff5] text-[#087a60]">
-              <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.8"><circle cx="12" cy="8" r="4"/><path d="M8 21v-4a4 4 0 0 1 8 0v4M12 12v9"/></svg>
-            </div>
-          </div>
+          {([["analysis", "ATS readiness"], ["role", "Predicted role"]] as const).map(([key, label]) => (
+            <button key={key} onClick={() => setSoon(key)} className="dash-card dash-action flex items-center justify-between gap-3 rounded-2xl p-5 text-left" style={{ "--accent": FEATURES[key].color } as React.CSSProperties}>
+              <span>
+                <span className="block text-sm font-semibold text-slate-600">{label}</span>
+                <span className="soon-pill mt-3">Coming soon</span>
+                <span className="mt-2 block text-xs text-slate-500">See what’s planned</span>
+              </span>
+              <FeatureArt feature={key} className="h-20 w-36 shrink-0" />
+            </button>
+          ))}
         </section>
 
-        <section className="mt-6">
-          <h2 className="text-[16px] font-bold text-slate-700">AI &amp; career tools</h2>
+        <section className="mt-8">
+          <h2 className="text-lg font-bold text-slate-700">AI &amp; career tools</h2>
           <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
-            <button className="tool-card flex h-[86px] items-center gap-4 rounded-[10px] border border-slate-200 bg-white px-7 text-left hover:border-slate-300">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] bg-[#7c32ef] text-white"><svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.8"><path d="m12 3-1.5 4.5L6 9l4.5 1.5L12 15l1.5-4.5L18 9l-4.5-1.5Z"/><path d="m5 14-.8 2.2L2 17l2.2.8L5 20l.8-2.2L8 17l-2.2-.8Z"/></svg></div>
-              <div><p className="text-[12px] font-bold text-slate-700">AI Resume Generator</p><p className="mt-1 text-[9.5px] leading-4 text-slate-500">Draft tailored summaries and<br />experience bullets from your notes.</p></div>
-            </button>
-            <button className="tool-card flex h-[86px] items-center gap-4 rounded-[10px] border border-slate-200 bg-white px-7 text-left hover:border-slate-300">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] bg-[#1748b8] text-white"><svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.8"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg></div>
-              <div><p className="text-[12px] font-bold text-slate-700">Semantic Job Match</p><p className="mt-1 text-[9.5px] leading-4 text-slate-500">Compare against job postings and<br />uncover missing skills.</p></div>
-            </button>
-            <button className="tool-card flex h-[86px] items-center gap-4 rounded-[10px] border border-slate-200 bg-white px-7 text-left hover:border-slate-300">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] bg-[#087a60] text-white"><svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" stroke="none"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
-              <div><p className="text-[12px] font-bold text-slate-700">Template Gallery</p><p className="mt-1 text-[9.5px] leading-4 text-slate-500">Preview ATS-friendly and modern<br />designs before PDF export.</p></div>
-            </button>
+            {(["generator", "match", "templates"] as const).map((key) => (
+              <button key={key} onClick={() => setSoon(key)} className="dash-card dash-action flex flex-col overflow-hidden rounded-2xl text-left" style={{ "--accent": FEATURES[key].color } as React.CSSProperties}>
+                <span className="block w-full py-3" style={{ background: `${FEATURES[key].color}12` }}>
+                  <FeatureArt feature={key} className="h-24 w-full" />
+                </span>
+                <span className="block p-5">
+                  <span className="block text-base font-bold text-slate-800">{FEATURES[key].name}</span>
+                  <span className="mt-1 block text-[13px] leading-5 text-slate-500">{FEATURES[key].text}</span>
+                  <span className="soon-pill mt-3">Coming soon</span>
+                </span>
+              </button>
+            ))}
           </div>
         </section>
 
@@ -206,27 +213,34 @@ function DashboardContent() {
             </div>
           ) : (
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {resumes.map((r, index) => (
-                <li key={r.id} className="resume-card rounded-[10px] border border-slate-200 bg-white p-3">
-                  <div className="resume-mini bg-white">
-                    <div className="px-1 pt-1">
-                      <div className="h-2 rounded-sm bg-[#9ba5b8]"><div className="h-2 rounded-sm bg-[#1748b8]" style={{ width: `${Math.max(20, r.completion)}%` }}/></div>
-                      <div className="mt-1 h-1.5 rounded-sm bg-[#cbd2df]"/><div className="mt-1 h-1.5 rounded-sm bg-[#dce1e9]"/>
+              {resumes.map((r) => (
+                <li key={r.id} className="dash-card resume-card overflow-hidden rounded-2xl">
+                  <Link href={`/resumes/${r.id}`} aria-label={`Edit ${r.title}`} className="block bg-[#eef2fb] px-8 pt-5">
+                    <div className="resume-paper h-28 rounded-t-md bg-white p-4" aria-hidden="true">
+                      <div className="h-2.5 w-1/2 rounded bg-[#182747]" />
+                      <div className="mt-2 h-1.5 w-3/4 rounded bg-slate-300" />
+                      <div className="mt-4 h-1.5 w-1/4 rounded bg-[#1748b8]" />
+                      <div className="mt-2 h-1.5 rounded bg-slate-200" />
+                      <div className="mt-1.5 h-1.5 w-5/6 rounded bg-slate-200" />
                     </div>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between">
-                    <span className="rounded-full bg-[#ddf6eb] px-2 py-1 text-[8.5px] font-bold text-[#087a60]">ATS {r.completion || 88}%</span>
-                    <span className="text-[8.5px] text-slate-500">{formatDate(r.updatedAt)}</span>
-                  </div>
-                  <h3 className="mt-2 truncate text-[13.5px] font-bold text-slate-700">{r.title}</h3>
-                  <p className="mt-1 h-8 text-[9.5px] leading-4 text-slate-500">Modern ATS-friendly resume tailored for your target role.</p>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    <Link href={`/resumes/${r.id}`} className="inline-flex h-8 items-center justify-center rounded-md bg-[#1748b8] text-[10px] font-semibold text-white hover:bg-[#123da2]">Edit</Link>
-                    {index === 2 ? (
-                      <button className="h-8 rounded-md border border-slate-300 bg-white text-[10px] font-semibold text-slate-600 hover:bg-slate-50" onClick={() => onDuplicate(r.id)} disabled={busyId === r.id}>Analyze</button>
-                    ) : (
-                      <Link href={`/resumes/${r.id}`} className="inline-flex h-8 items-center justify-center rounded-md border border-slate-300 bg-white text-[10px] font-semibold text-slate-600 hover:bg-slate-50">Preview</Link>
-                    )}
+                  </Link>
+                  <div className="p-4">
+                    <h3 className="truncate text-base font-bold text-slate-800">{r.title}</h3>
+                    <p className="mt-1 text-xs text-slate-500">Updated {formatDate(r.updatedAt)}</p>
+                    <div className="mt-3 flex items-center gap-3">
+                      <div className="h-2 flex-1 rounded-full bg-slate-100">
+                        <div className={`h-2 rounded-full ${r.completion === 100 ? "bg-emerald-600" : "bg-[#1748b8]"}`} style={{ width: `${r.completion}%` }} />
+                      </div>
+                      <span className="text-xs font-semibold text-slate-600">{r.completion}% complete</span>
+                    </div>
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      <Link href={`/resumes/${r.id}`} className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1748b8] text-xs font-semibold text-white hover:bg-[#123da2]">Edit</Link>
+                      <button onClick={() => setSoon("export")} className="h-9 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">Preview</button>
+                    </div>
+                    <div className="mt-3 flex justify-between text-xs font-medium">
+                      <button onClick={() => onDuplicate(r.id)} disabled={busyId === r.id} className="text-slate-500 hover:text-[#1748b8]">Duplicate</button>
+                      <button onClick={() => onDelete(r)} disabled={busyId === r.id} className="text-slate-500 hover:text-red-600">Delete</button>
+                    </div>
                   </div>
                 </li>
               ))}

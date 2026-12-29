@@ -8,7 +8,8 @@ export const passwordSchema = z
   .max(64, "Password must be at most 64 characters.")
   .regex(/[a-z]/, "Password must include a lowercase letter.")
   .regex(/[A-Z]/, "Password must include an uppercase letter.")
-  .regex(/\d/, "Password must include a number.");
+  .regex(/\d/, "Password must include a number.")
+  .regex(/[^A-Za-z0-9\s]/, "Password must include a special character (e.g. @ # $ !).");
 
 export const signUpSchema = z
   .object({

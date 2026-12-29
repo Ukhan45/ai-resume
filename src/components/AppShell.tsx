@@ -1,14 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { Button } from "@/components/ui/Button";
+import { ComingSoon, type FeatureKey } from "@/components/ComingSoon";
 
 /** Header + container for signed-in pages. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, signOut } = useAuth();
   const router = useRouter();
+
+  const pathname = usePathname();
+  const [soon, setSoon] = useState<FeatureKey | null>(null);
 
   async function handleSignOut() {
     await signOut();
@@ -18,10 +22,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navItems = [
     { label: "Dashboard", href: "/dashboard", icon: "grid" },
     { label: "Resume Editor", href: "/resumes/new", icon: "edit" },
-    { label: "AI Generator", href: "/dashboard", icon: "sparkles" },
-    { label: "Resume Analysis", href: "/dashboard", icon: "analysis" },
-    { label: "Templates", href: "/dashboard", icon: "templates" },
-    { label: "Preview & Export", href: "/dashboard", icon: "export" },
+    { label: "AI Generator", feature: "generator" as FeatureKey, icon: "sparkles" },
+    { label: "Resume Analysis", feature: "analysis" as FeatureKey, icon: "analysis" },
+    { label: "Templates", feature: "templates" as FeatureKey, icon: "templates" },
+    { label: "Preview & Export", feature: "export" as FeatureKey, icon: "export" },
   ];
 
   const iconPaths: Record<string, React.ReactNode> = {
@@ -50,20 +54,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
 
         <nav className="mt-2 space-y-1 px-2">
-          {navItems.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className={`flex h-9 items-center gap-3 rounded-md px-3 text-[12px] ${
-                item.label === "Dashboard" ? "bg-[#243a71] font-semibold text-white" : "text-slate-200 hover:bg-white/5"
-              }`}
-            >
-              <svg viewBox="0 0 24 24" className="h-[15px] w-[15px] fill-none stroke-current" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                {iconPaths[item.icon]}
-              </svg>
-              {item.label}
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            const active = item.href === "/dashboard" ? pathname === "/dashboard" : !!item.href && pathname.startsWith("/resumes");
+            const cls = `flex h-9 w-full items-center gap-3 rounded-md px-3 text-[12px] ${active ? "bg-[#243a71] font-semibold text-white" : "text-slate-200 hover:bg-white/5"}`;
+            const inner = (
+              <>
+                <svg viewBox="0 0 24 24" className="h-[15px] w-[15px] shrink-0 fill-none stroke-current" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  {iconPaths[item.icon]}
+                </svg>
+                {item.label}
+              </>
+            );
+            return item.href ? (
+              <Link key={item.label} href={item.href} className={cls}>{inner}</Link>
+            ) : (
+              <button key={item.label} title={`${item.label} (coming soon)`} onClick={() => setSoon(item.feature!)} className={cls}>
+                {inner}
+                <span className="nav-soon ml-auto rounded bg-white/10 px-1.5 text-[9px] text-slate-300">Soon</span>
+              </button>
+            );
+          })}
         </nav>
 
         <div className="mt-auto border-t border-white/10 px-3 py-3">
@@ -81,6 +91,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </aside>
+
+      <ComingSoon feature={soon} onClose={() => setSoon(null)} />
 
       <main className="ml-[216px] min-h-screen">{children}</main>
     </div>

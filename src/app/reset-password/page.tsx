@@ -84,7 +84,7 @@ export default function ResetPasswordPage() {
       {stage === "form" && (
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           {formError && <Alert>{formError}</Alert>}
-          <TextField label="New password" name="password" type="password" autoComplete="new-password" value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} error={errors.password} hint="At least 8 characters with upper-case, lower-case and a number." />
+          <TextField label="New password" name="password" type="password" autoComplete="new-password" value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} error={errors.password} hint="8+ characters with uppercase, lowercase, a number and a special character." />
           <TextField label="Confirm new password" name="confirmPassword" type="password" autoComplete="new-password" value={values.confirmPassword} onChange={(e) => setValues({ ...values, confirmPassword: e.target.value })} error={errors.confirmPassword} />
           <Button type="submit" loading={loading} className="w-full">
             Update password
